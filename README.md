@@ -39,7 +39,7 @@ nrgestao/
 │   ├── style.css       # Estilos
 │   └── app.js          # Lógica do frontend
 ├── data/
-│   └── nrgestao.db     # Banco SQLite (criado automaticamente)
+│   └── nrgestao.json   # Banco de dados JSON (criado automaticamente)
 └── package.json
 ```
 
@@ -117,5 +117,5 @@ pm2 save
 
 ## Backup dos dados
 
-O banco de dados fica em `data/nrgestao.db`.
+O banco de dados fica em `data/nrgestao.json`.
 Basta copiar esse arquivo para fazer backup de todos os dados.
