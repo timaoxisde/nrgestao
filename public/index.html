@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NRGestão</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo-icon"><i class="ti ti-shield-check"></i></div>
+      <span class="sb-logo-text nav-label"><span>NR</span>Gestão</span>
+      <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Recolher menu">
+        <i class="ti ti-layout-sidebar-left-collapse" id="toggle-icon"></i>
+      </button>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" id="nav-painel" onclick="goPage('painel', this)">
+        <i class="ti ti-dashboard"></i><span class="nav-label">Painel</span>
+      </button>
+      <button class="nav-item" id="nav-alunos" onclick="goPage('alunos', this)">
+        <i class="ti ti-users"></i><span class="nav-label">Alunos</span>
+      </button>
+      <button class="nav-item" id="nav-certificados" onclick="goPage('certificados', this)">
+        <i class="ti ti-certificate"></i><span class="nav-label">Certificados</span>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" id="nav-alertas" onclick="goPage('alertas', this)">
+        <i class="ti ti-bell"></i><span class="nav-label">Alertas</span>
+        <span class="nav-badge" id="badge-alertas" style="display:none">0</span>
+      </button>
+      <button class="nav-item" id="nav-config" onclick="goPage('config', this)">
+        <i class="ti ti-settings"></i><span class="nav-label">Configurações</span>
+      </button>
+    </nav>
+    <div class="sb-footer">
+      <span class="nav-label sb-email" id="sb-email">carregando...</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="back-btn" id="back-btn" onclick="voltarLista()" aria-label="Voltar">
+          <i class="ti ti-arrow-left"></i>
+        </button>
+        <div>
+          <div class="topbar-title" id="page-title">Painel</div>
+          <div class="topbar-sub" id="page-sub">Visão geral dos certificados e alertas</div>
+        </div>
+      </div>
+      <div id="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="iniciarCadastro()" id="btn-novo-aluno" style="display:none">
+          <i class="ti ti-user-plus"></i> Novo colaborador
+        </button>
+        <button class="btn btn-sm" onclick="testarAlerta()" id="btn-testar-alerta" style="display:none" title="Enviar e-mail de teste agora">
+          <i class="ti ti-send"></i> Testar alerta
+        </button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- PAINEL -->
+      <section class="page active" id="page-painel">
+        <div class="cards-grid" id="painel-cards"></div>
+        <div class="section-title">Alertas urgentes</div>
+        <div id="painel-alertas"></div>
+        <div class="section-title" style="margin-top:16px">Próximos vencimentos</div>
+        <div class="table-wrap">
+          <table>
+            <colgroup><col style="width:28%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:12%"></colgroup>
+            <thead><tr><th>Colaborador</th><th>NR</th><th>Realização</th><th>Renovação</th><th>Status</th><th>Agendado</th></tr></thead>
+            <tbody id="painel-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ALUNOS -->
+      <section class="page" id="page-alunos">
+        <div id="view-lista">
+          <div id="success-banner" class="success-banner" style="display:none">
+            <i class="ti ti-circle-check" style="font-size:18px;color:#0F6E56"></i>
+            <div>
+              <div class="success-title">Colaborador salvo com sucesso!</div>
+              <div id="success-msg" class="success-sub"></div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input class="search-input" placeholder="Buscar por nome ou CPF..." oninput="filtrarAlunos(this.value)" />
+            <select class="form-select" onchange="filtrarTime(this.value)">
+              <option value="">Todos os times</option>
+              <option value="tecnico">Técnico</option>
+              <option value="administrativo">Administrativo</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header-row">
+              <span class="table-count">Colaboradores <span class="counter-pill" id="total-alunos">0</span></span>
+            </div>
+            <div id="lista-alunos-body"></div>
+          </div>
+        </div>
+
+        <div id="view-form" style="display:none">
+          <div class="form-card">
+            <div class="card-section-title"><i class="ti ti-user"></i> Dados pessoais</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nome completo <span class="required">*</span></label>
+                <input class="form-input" id="f-nome" placeholder="Ex: João da Silva" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">CPF <span class="required">*</span></label>
+                <input class="form-input" id="f-cpf" placeholder="000.000.000-00" oninput="mascaraCPF(this)" maxlength="14" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">E-mail</label>
+                <input class="form-input" id="f-email" type="email" placeholder="colaborador@empresa.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Telefone</label>
+                <input class="form-input" id="f-tel" placeholder="(47) 99999-9999" oninput="mascaraTel(this)" maxlength="15" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Time <span class="required">*</span></label>
+                <select class="form-select" id="f-time" onchange="renderNRs(this.value)">
+                  <option value="">Selecione o time...</option>
+                  <option value="tecnico">Técnico</option>
+                  <option value="administrativo">Administrativo</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Cargo</label>
+                <input class="form-input" id="f-cargo" placeholder="Ex: Eletricista" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="card-section-title" style="margin-bottom:4px">
+              <i class="ti ti-certificate"></i> Treinamentos NR
+              <span id="nr-counter" class="counter-pill" style="display:none">0</span>
+            </div>
+            <p class="form-hint">Marque as NRs realizadas e preencha as datas. A renovação é calculada automaticamente.</p>
+            <div id="nr-aviso" class="nr-aviso">
+              <i class="ti ti-info-circle"></i> Selecione o time para ver as NRs disponíveis.
+            </div>
+            <div id="nr-lista-form"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CERTIFICADOS -->
+      <section class="page" id="page-certificados">
+        <div class="toolbar">
+          <input class="search-input" placeholder="Buscar aluno ou NR..." oninput="filtrarCerts(this.value,'q')" />
+          <select class="form-select" onchange="filtrarCerts(this.value,'status')">
+            <option value="">Todos os status</option>
+            <option value="ok">Válidos</option>
+            <option value="avencer">A vencer</option>
+            <option value="vencido">Vencidos</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <colgroup><col style="width:22%"><col style="width:10%"><col style="width:13%"><col style="width:13%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:8%"></colgroup>
+            <thead><tr><th>Colaborador</th><th>NR</th><th>Realização</th><th>Renovação</th><th>Validade</th><th>Status</th><th>Agendado</th><th></th></tr></thead>
+            <tbody id="certs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ALERTAS -->
+      <section class="page" id="page-alertas">
+        <div class="section-title">Vencidos</div>
+        <div id="alertas-vencidos"></div>
+        <div class="section-title" style="margin-top:14px">A vencer nos próximos 30 dias</div>
+        <div id="alertas-avencer"></div>
+      </section>
+
+      <!-- CONFIG -->
+      <section class="page" id="page-config">
+        <div class="form-card" style="max-width:500px">
+          <div class="card-section-title"><i class="ti ti-bell"></i> Configurações de alerta</div>
+          <div class="form-group">
+            <label class="form-label">E-mail para alertas</label>
+            <input class="form-input" id="cfg-email" placeholder="email@empresa.com" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Servidor SMTP</label>
+              <input class="form-input" id="cfg-smtp-host" placeholder="smtp.gmail.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Porta SMTP</label>
+              <input class="form-input" id="cfg-smtp-port" placeholder="587" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Usuário SMTP</label>
+              <input class="form-input" id="cfg-smtp-user" placeholder="seu@email.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Senha SMTP <span style="font-size:10px;color:var(--text-secondary)">(App Password)</span></label>
+              <input class="form-input" id="cfg-smtp-pass" type="password" placeholder="••••••••••••••••" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-primary" onclick="salvarConfig()"><i class="ti ti-check"></i> Salvar configurações</button>
+            <button class="btn" onclick="testarAlerta()"><i class="ti ti-send"></i> Enviar teste agora</button>
+          </div>
+          <p class="form-hint" style="margin-top:10px">
+            Para Gmail, use uma <strong>App Password</strong> em vez da sua senha normal.<br>
+            Os alertas são enviados automaticamente todo dia às 8h.
+          </p>
+        </div>
+
+        <div class="form-card" style="max-width:500px;margin-top:12px">
+          <div class="card-section-title"><i class="ti ti-clock"></i> Validades por NR</div>
+          <table style="border:none">
+            <colgroup><col style="width:25%"><col style="width:20%"><col style="width:55%"></colgroup>
+            <thead><tr><th>NR</th><th>Validade</th><th>Times</th></tr></thead>
+            <tbody id="nr-config-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+
+    <footer class="footer-bar" id="footer-form" style="display:none">
+      <div class="footer-hint"><span class="required">*</span> Campos obrigatórios</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="voltarLista()">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarAluno()">
+          <i class="ti ti-check"></i> Salvar colaborador
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
